@@ -1,8 +1,13 @@
 # MyPortfolio Mobile
 
-## LOCAL SETUP GUIDE
+[![CI](https://github.com/alpallel/portofolio-mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/alpallel/portofolio-mobile/actions/workflows/main.yaml)
 
-- Clone repository & go to directory:
+- **Repo Backend:** https://github.com/alpallel/portofolio
+- **URL Dasar API:** https://alfarrel-ersya-myportofolio.pws.cs.ui.ac.id/api/v1/
+
+## PANDUAN SETUP LOKAL
+
+- Clone repository dan change directory ke directory proyek:
     ```bash
     git clone https://github.com/alpallel/portofolio-mobile.git
     cd portofolio-mobile
@@ -13,10 +18,24 @@
     flutter pub get
     ```
 
-- Run it locally:
+- Run `json_serializable` (`*.g.dart`):
     ```bash
-    flutter run
+    dart run build_runner build --delete-conflicting-outputs
     ```
+
+- Run locally:
+    - Emulator Android :
+        ```bash
+        flutter run
+        ```
+    - Chrome / Linux Desktop (terhadap server Django lokal):
+        ```bash
+        flutter run --dart-define=API_BASE_URL=http://localhost:8000
+        ```
+    - Terhadap backend Django yang sudah di-*deploy* (PWS):
+        ```bash
+        flutter run --dart-define=API_BASE_URL=https://alfarrel-ersya-myportofolio.pws.cs.ui.ac.id
+        ```
 
 ## Tugas
 
@@ -61,6 +80,18 @@
     
     Memilih jenis papan ketik saja belum cukup, karena itu hanya mengatur tampilan tombol keyboard, bukan memaksa aturan data pengguna tetap bisa mengosongkan input, mengetik format salah, atau melakukan paste teks sembarang.
 
+### Tugas 9
+
+1. `@JsonSerializable(fieldRename: FieldRename.snake)` dan `@JsonKey(includeToJson: false)` memberikan type safety saat compiling, memetakan otomatis field camelCase Dart ke snake_case DRF, serta mencegah field read-only server ikut kekirim saat POST daripada bikin Map<String, dynamic> manual di widget. Pada model Experience,  ini mencegah bug seperti salah ketik key started_at_string/ended_at_string, terkirimnya id/category_display saat POST, maupun 'runtime null error' ketika thumbnail/organization bernilai null dari server.
+
+2. Future harus diinisialisasi di initState() agar permintaan HTTP hanya dikirim sekali saat layar dibuat, bukan berulang tiap kali build() dipanggil oleh perubahan UI. ApiClient melempar ApiException daripada mereturn null pada status non-2xx agar FutureBuilder masuk ke state `snapshot.hasError` (menampilkan pesan error dan tombol Retry) dan pemanggil dapat menangani kode status tertentu seperti 401 (logout dan meminta login ulang).
+
+3. SessionAuthentication bersifat stateful menggunakan cookie session  dan token CSRF, sedangkan TokenAuthentication bersifat stateless dengan mengirim token pada header HTTP `Authorization: Token <key>`. Proyek ini memakai TokenAuthentication karena client mobile tidak bergantung pada cookie/CSRF dan kompatibel lintas platform, sementara SessionAuthentication tetap diaktifkan di web Django agar halaman web dan Django Admin tetap berfungsi.
+
+4. Job `build` menjalankan `build_runner`, pemeriksaan dart format, analisis (`flutter analyze`), pengujian otomatis, dan coveragenya. Sedangkan job `build_apk` berjalan setelah `build` lolos untuk mengcompile APK rilis dan mengunggah `app-release-apk`. Berkas `*.g.dart` dimasukkan ke dalam .gitignore karena hasil generasinya otomatis dibuat ulang oleh `build_runner` di lokal maupun CI, sehingga mencegah merge conflict dan diff berlebihan di git.
+
 
 ## AI Disclosure
 Saya memakai Gemini AI untuk membantu saya memahami dan belajar struktur proyek Flutter dan kode Dart, serta bugfixing.
+
+Selain itu AI juga dipakai untuk membantu pembuatan test agar verifikasi fungionalitas tiap komponen lebih mudah

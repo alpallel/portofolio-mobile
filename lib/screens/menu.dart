@@ -11,13 +11,18 @@ class MyHomePage extends StatelessWidget {
   final String kelas = "PBP E";
 
   final List<ItemHomepage> items = const [
+    ItemHomepage("Lihat Proyek", Icons.folder, Color(0xFF1976D2)), // Biru
     ItemHomepage(
-      "Lihat Proyek & Pengalaman",
-      Icons.folder,
-      Color(0xFF1976D2),
-    ), // Biru
+      "Lihat Pengalaman",
+      Icons.work_history_outlined,
+      Color(0xFF00796B),
+    ), // Teal
     ItemHomepage("Tambah Proyek", Icons.add_circle, Color(0xFF2E7D32)), // Hijau
-    ItemHomepage("Tambah Pengalaman", Icons.work_outline, Color(0xFF6A1B9A)),
+    ItemHomepage(
+      "Tambah Pengalaman",
+      Icons.work_outline,
+      Color(0xFF6A1B9A),
+    ), // Ungu
     ItemHomepage("Logout", Icons.logout, Color(0xFFD32F2F)), // Merah
   ];
 
