@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
@@ -30,12 +31,18 @@ class ItemCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         // Aksi ketika kartu ditekan oleh pengguna.
         onTap: () async {
-          if (item.name == "Lihat Proyek" ||
-              item.name == "Lihat Proyek & Pengalaman") {
+          if (item.name == "Lihat Proyek") {
             Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (context) => const ProjectListScreen(),
+              ),
+            );
+          } else if (item.name == "Lihat Pengalaman") {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ExperienceListScreen(),
               ),
             );
           } else if (item.name == "Tambah Proyek") {
@@ -46,8 +53,10 @@ class ItemCard extends StatelessWidget {
               MaterialPageRoute(builder: (context) => const ProjectFormPage()),
             );
           } else if (item.name == "Tambah Pengalaman") {
-            Navigator.push(
-              context,
+            final navigator = Navigator.of(context);
+            final ok = await ensureLoggedIn(context);
+            if (!ok || !context.mounted) return;
+            navigator.push(
               MaterialPageRoute(
                 builder: (context) => const ExperienceFormPage(),
               ),
